@@ -43,4 +43,4 @@ for (const file of required) {
   catch { throw new Error(`Required Scramjet asset was not found after copying: ${file}`); }
 }
 
-console.log("Emerald Education built into ./dist");
+console.log("WMC Research Browser built into ./dist");
