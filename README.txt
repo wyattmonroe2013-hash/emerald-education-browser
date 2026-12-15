@@ -19,7 +19,10 @@ Build command:
   npm run build
 
 Deploy command:
-  npx wrangler deploy
+  npm run deploy
+
+This runs Wrangler's Worker deployment using wrangler.jsonc. Do not use
+`wrangler pages deploy`; this project is deployed as a Worker, not Pages.
 
 Wrangler reads wrangler.jsonc. The Worker serves files from ./dist using its
 static-assets binding. No Pages project or Pages deploy command is required.
