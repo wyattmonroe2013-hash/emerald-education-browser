@@ -76,6 +76,21 @@ async function waitForServiceWorkerControl(registration) {
 async function initializeBrowser() {
   if (!("serviceWorker" in navigator)) throw new Error("This browser does not support service workers. Use a current version of Chrome, Edge, Firefox, or Safari.");
 
+  setStatus("Checking browser service…", "loading");
+
+  const healthResponse = await withTimeout(
+    fetch("/health", { cache: "no-store" }),
+    10000,
+    "The Cloudflare Worker health check timed out."
+  );
+  if (!healthResponse.ok) {
+    throw new Error(`The Cloudflare Worker health check returned HTTP ${healthResponse.status}. Confirm the Worker deployment and custom domain.`);
+  }
+  const health = await healthResponse.json();
+  if (health?.ok !== true || health?.service !== "WMC Research Browser") {
+    throw new Error("The browser frontend is not connected to the expected WMC Research Browser Worker.");
+  }
+
   setStatus("Loading browser engine…", "loading");
 
   const registration = await navigator.serviceWorker.register("/sw.js", {
@@ -107,7 +122,7 @@ async function initializeBrowser() {
 
   await withTimeout(state.controller.wait(), 20000, "Scramjet did not finish initializing. Check the deployed Scramjet assets and the browser console for the first network or JavaScript error.");
   state.ready = true;
-  setStatus("Proxy transport connected");
+  setStatus("Browser engine ready");
   state.keepalive = setInterval(() => {
     navigator.serviceWorker.controller?.postMessage("keepalive");
   }, 15000);
