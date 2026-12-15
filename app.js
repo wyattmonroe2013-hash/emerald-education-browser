@@ -120,7 +120,7 @@ function createScramFrame(tab) {
   if (tab.frame || !state.controller) return;
   const frame = state.controller.createFrame();
   frame.element.classList.add("scram-frame");
-  frame.element.title = "Emerald Education browser tab";
+  frame.element.title = "WMC Research Browser tab";
   $("webviewHost").appendChild(frame.element);
   tab.frame = frame;
 }
@@ -137,7 +137,7 @@ function createTab() {
   button.className = "tab";
   button.type = "button";
   button.dataset.tab = String(id);
-  button.innerHTML = '<span class="tab-favicon">E</span><span class="tab-title">New Tab</span><span class="tab-close" title="Close tab" role="button" aria-label="Close tab">×</span>';
+  button.innerHTML = '<span class="tab-favicon">W</span><span class="tab-title">New Tab</span><span class="tab-close" title="Close tab" role="button" aria-label="Close tab">×</span>';
   $("tabStrip").insertBefore(button, $("newTab"));
   button.addEventListener("click", (event) => {
     if (event.target.classList.contains("tab-close")) {
