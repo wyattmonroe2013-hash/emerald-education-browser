@@ -1,13 +1,12 @@
-EMERALD EDUCATION — SCRAMJET FRONTEND
+WMC RESEARCH BROWSER — SCRAMJET FRONTEND
 ======================================
 
-This is a replacement source package for the original Emerald Education
-static Pages site. It preserves the original Emerald stylesheet and interface,
+This is the source package for the WMC Research Browser static Pages site. It preserves the original Emerald stylesheet and interface,
 and replaces the placeholder iframe navigation with Scramjet 2.x.
 
 IMPORTANT ARCHITECTURE
 ----------------------
-- The website and Scramjet runtime assets are served from education.monroecorp.org.
+- The website and Scramjet runtime assets are served from research.education.monroecorp.org.
 - The Wisp transport is served by the existing Render service at:
   wss://proxy.education.monroecorp.org/wisp/
 - The Render Wisp service does not serve the browser UI or Scramjet runtime files.
@@ -17,21 +16,18 @@ BUILD / DEPLOY
 Cloudflare Pages Direct Upload projects cannot be converted into Git-integrated
 projects. To use Cloudflare's build pipeline:
 
-1. Create a NEW private GitHub repository, for example:
-   emerald-education-browser
-2. Upload the contents of this source package to the repository root.
-3. In Cloudflare Dashboard > Workers & Pages > Create application > Pages >
-   Connect to Git.
-4. Select the new repository.
-5. Configure:
+1. In Cloudflare Dashboard > Workers & Pages, create or open a Pages project.
+2. Choose Connect to Git and select:
+   wyattmonroe2013-hash/emerald-education-browser
+3. Configure:
    Framework preset: None
    Build command: npm run build
    Build output directory: dist
    Root directory: /
-6. Deploy and test the generated *.pages.dev address first.
-7. Once the new site works, move education.monroecorp.org from the old
-   Direct Upload Pages project to the new Git-integrated Pages project.
-   Do not remove the old project until the new deployment has been tested.
+4. Deploy and test the generated *.pages.dev address first.
+5. Once the new site works, attach research.education.monroecorp.org to this
+   Pages project. Do not remove any working project until the new deployment
+   has been tested.
 
 BUILD DETAILS
 -------------
