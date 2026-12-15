@@ -1,63 +1,51 @@
-WMC RESEARCH BROWSER — SCRAMJET FRONTEND
-======================================
+WMC RESEARCH BROWSER 2.0
+=======================
 
-This is the source package for the WMC Research Browser static Pages site. It preserves the original Emerald stylesheet and interface,
-and replaces the placeholder iframe navigation with Scramjet 2.x.
+A Cloudflare Worker-hosted Scramjet research browser.
 
-IMPORTANT ARCHITECTURE
-----------------------
-- The website and Scramjet runtime assets are served from research.education.monroecorp.org.
-- The Wisp transport is served by the existing Render service at:
+ARCHITECTURE
+------------
+- The browser frontend and Scramjet runtime assets are deployed together as
+  static assets by the Cloudflare Worker named wmc-research-browser.
+- The Worker exposes GET /health for deployment verification.
+- The browser's Wisp transport remains on:
   wss://proxy.education.monroecorp.org/wisp/
-- The Render Wisp service does not serve the browser UI or Scramjet runtime files.
+- The Wisp service is separate from this Worker. This project does not replace
+  or modify the existing Render-hosted Wisp service.
 
-BUILD / DEPLOY
---------------
-Cloudflare Pages Direct Upload projects cannot be converted into Git-integrated
-projects. To use Cloudflare's build pipeline:
+BUILD AND DEPLOY
+----------------
+Build command:
+  npm run build
 
-1. In Cloudflare Dashboard > Workers & Pages, create or open a Pages project.
-2. Choose Connect to Git and select:
-   wyattmonroe2013-hash/emerald-education-browser
-3. Configure:
-   Framework preset: None
-   Build command: npm run build
-   Build output directory: dist
-   Root directory: /
-4. Deploy and test the generated *.pages.dev address first.
-5. Once the new site works, attach research.education.monroecorp.org to this
-   Pages project. Do not remove any working project until the new deployment
-   has been tested.
+Deploy command:
+  npx wrangler deploy
 
-BUILD DETAILS
--------------
-Cloudflare's build environment installs the pinned npm packages and runs
-build.mjs. The script copies Scramjet core, controller, utils, libcurl transport,
-service worker, and the original site assets into dist.
+Wrangler reads wrangler.jsonc. The Worker serves files from ./dist using its
+static-assets binding. No Pages project or Pages deploy command is required.
+
+CLOUDFLARE CONFIGURATION
+------------------------
+Set CLOUDFLARE_API_TOKEN as a protected build environment secret. The token
+needs permission to edit Workers Scripts for the selected account. The account
+resource must include the account that owns the research subdomain.
+
+After the first successful deployment, attach the custom domain
+research.education.monroecorp.org in the Worker Domains & Routes settings.
+Do not change proxy.education.monroecorp.org; it remains the Wisp endpoint.
 
 BROWSER REQUIREMENTS
 --------------------
-- HTTPS is required.
-- Service workers must be available.
-- The first visit may need one automatic reload for service-worker control.
-- Browser compatibility varies by destination website.
-
-WISP BACKEND
-------------
-The frontend expects:
-wss://proxy.education.monroecorp.org/wisp/
-
-The existing Render service currently reports a JSON health response.
-That health check confirms HTTP availability, not successful Wisp handshakes.
-After the frontend deploys, test navigation and inspect the browser console
-if the Wisp transport does not connect.
+- HTTPS is required for service workers.
+- Use a current Chromium, Firefox, or Safari browser.
+- The first visit may require one reload while the service worker takes control.
+- Destination websites may block proxied traffic or embedded browsing.
 
 SECURITY
 --------
-Do not advertise this as a public proxy until the Wisp service is protected
-with suitable access control, abuse prevention, and resource limits. A Wisp
-relay can provide network access beyond ordinary website browsing. An Origin
-header check alone is not authentication.
+This is a research browsing frontend. The Wisp relay provides network access
+and must have appropriate abuse prevention, resource limits, and access
+controls. An Origin check alone is not authentication.
 
 LICENSING
 ---------
