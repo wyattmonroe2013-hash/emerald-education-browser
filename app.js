@@ -34,8 +34,18 @@ function normalizeInput(value) {
   return SEARCH_URL + encodeURIComponent(raw);
 }
 
+function withTimeout(promise, milliseconds, message) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), milliseconds);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
 function loadScript(src) {
-  return new Promise((resolve, reject) => {
+  return withTimeout(new Promise((resolve, reject) => {
     const existing = [...document.scripts].find(script => script.src === new URL(src, location.href).href);
     if (existing?.dataset.loaded === "true") return resolve();
     if (existing) {
@@ -48,7 +58,7 @@ function loadScript(src) {
     script.onload = () => { script.dataset.loaded = "true"; resolve(); };
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
-  });
+  }), 15000, `Timed out loading ${src}. Check that the deployed file exists and is accessible.`);
 }
 
 async function waitForServiceWorkerControl(registration) {
@@ -72,7 +82,7 @@ async function initializeBrowser() {
     scope: "/",
     updateViaCache: "none"
   });
-  await navigator.serviceWorker.ready;
+  await withTimeout(navigator.serviceWorker.ready, 15000, "The service worker did not become ready. Confirm that /sw.js and the /controller/ assets are deployed at the site root, then clear this site’s cached data and reload.");
   const serviceworker = await waitForServiceWorkerControl(registration);
   if (!serviceworker) throw new Error("The Scramjet service worker did not become active.");
 
@@ -95,7 +105,7 @@ async function initializeBrowser() {
     }
   });
 
-  await state.controller.wait();
+  await withTimeout(state.controller.wait(), 20000, "Scramjet did not finish initializing. Check the deployed Scramjet assets and the browser console for the first network or JavaScript error.");
   state.ready = true;
   setStatus("Proxy transport connected");
   state.keepalive = setInterval(() => {
@@ -302,7 +312,7 @@ firstTabButton.addEventListener("click", event => {
 state.tabs.push({ id: 1, title: "New Tab", currentUrl: "", history: [], historyIndex: -1, frame: null });
 
 initializeBrowser().catch(error => {
-  console.error("Emerald Education initialization failed:", error);
+  console.error("WMC Research Browser initialization failed:", error);
   state.ready = false;
   setStatus("Browser connection unavailable", "error");
   $("frameNoticeText").textContent = error.message || "The Scramjet engine could not start. Check the deployment assets and Wisp service.";
