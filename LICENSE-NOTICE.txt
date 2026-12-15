@@ -1,0 +1,10 @@
+Emerald Education's frontend source and styling are provided in this package.
+The Scramjet packages installed during the Cloudflare build are separately
+licensed by their respective authors. @mercuryworkshop/scramjet,
+@mercuryworkshop/scramjet-controller, and @mercuryworkshop/scramjet-utils
+are distributed under AGPL-3.0-only. Review the applicable licenses and
+comply with source-distribution, attribution, and network-use obligations
+before publishing or operating the service.
+
+Scramjet project: https://github.com/MercuryWorkshop/scramjet
+License: https://www.gnu.org/licenses/agpl-3.0.html
