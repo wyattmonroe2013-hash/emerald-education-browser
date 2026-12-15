@@ -1,6 +1,6 @@
 {
-  "name": "emerald-education-browser",
-  "version": "1.1.0",
+  "name": "wmc-research-browser",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,5 +14,8 @@
     "@mercuryworkshop/scramjet-controller": "0.1.0",
     "@mercuryworkshop/scramjet-utils": "0.1.0",
     "@mercuryworkshop/libcurl-transport": "2.0.6"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
   }
 }
